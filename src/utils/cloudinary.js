@@ -9,24 +9,23 @@ cloudinary.config({
 });
 
 const uploadOnCloudinary = async (localFilePath) => {
+    if (!localFilePath) return null
+
     try {
-        if (!localFilePath) return null
-        //upload the file on cloudinary
         const response = await cloudinary.uploader.upload(localFilePath, {
             resource_type: "auto"
         })
-        // file has been uploaded successfull
-        console.log("file is uploaded on cloudinary ", response.url);
+        console.log("File uploaded to Cloudinary:", response.url)
         return response;
-
     } catch (error) {
         console.error("Cloudinary upload failed:", error?.message || error)
         return null;
     } finally {
-        if (localFilePath && fs.existsSync(localFilePath)) {
-            try {
-                fs.unlinkSync(localFilePath)
-            } catch (cleanupError) {
+        try {
+            await fs.promises.unlink(localFilePath)
+        } catch (cleanupError) {
+            // The file may already have been removed; that is a normal cleanup outcome.
+            if (cleanupError.code !== "ENOENT") {
                 console.error("Could not remove temporary upload:", cleanupError.message)
             }
         }
